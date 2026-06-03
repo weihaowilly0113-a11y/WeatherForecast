@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣地區天氣小卡</title>
+    <style>
+        /* 簡單寫一點漂亮的 CSS 卡片樣式 */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .weather-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            width: 300px;
+            text-align: center;
+            display: none; /* 預設先隱藏，查到資料再顯示 */
+        }
+
+        .location {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .wx {
+            font-size: 18px;
+            color: #2b6cb0;
+            margin: 10px 0;
+        }
+
+        .temp {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .pop {
+            color: #718096;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>⛅ 台灣天氣小卡</h1>
+
+    <div class="controls">
+        <select id="citySelect">
+            <option value="臺北市">臺北市</option>
+            <option value="新北市">新北市</option>
+            <option value="桃園市">桃園市</option>
+            <option value="臺中市">臺中市</option>
+            <option value="臺南市">臺南市</option>
+            <option value="高雄市">高雄市</option>
+            <option value="基隆市">基隆市</option>
+            <option value="新竹市">新竹市</option>
+            <option value="嘉義市">嘉義市</option>
+            <option value="新竹縣">新竹縣</option>
+            <option value="苗栗縣">苗栗縣</option>
+            <option value="彰化縣">彰化縣</option>
+            <option value="南投縣">南投縣</option>
+            <option value="雲林縣">雲林縣</option>
+            <option value="嘉義縣">嘉義縣</option>
+            <option value="屏東縣">屏東縣</option>
+            <option value="宜蘭縣">宜蘭縣</option>
+            <option value="花蓮縣">花蓮縣</option>
+            <option value="臺東縣">臺東縣</option>
+            <option value="澎湖縣">澎湖縣</option>
+            <option value="金門縣">金門縣</option>
+            <option value="連江縣">連江縣</option>
+        </select>
+        <button id="searchBtn">查詢天氣</button>
+    </div>
+
+    <div id="weatherCard" class="weather-card">
+        </div>
+
+    <script>
+        // 🔑 請在這裡輸入你從氣象局網站申請的授權碼
+        const apiKey = 'CWA-94D14EA5-4622-4FC6-8809-E1DF20815A3D'; 
+
+        // 3. 互動功能
+        function getWeather() {
+            const citySelect = document.querySelector('#citySelect');
+            const selectedCity = citySelect.value; // 取得使用者選了哪個縣市
+
+            // 中央氣象署「今明兩天天氣預報」API 網址，並帶入 locationName 參數過濾縣市
+            const url = `https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001?Authorization=${apiKey}&locationName=${selectedCity}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    // 1. 確認資料格式（氣象局的資料包比較深，你可以 console.log(data) 看一下）
+                    // 取得該縣市的天氣要素陣列
+                    const locationData = data.records.location[0];
+                    const weatherElements = locationData.weatherElement;
+
+                    // 提取我們需要的資料（通常第一個時段 [0] 就是當前的天氣預報）
+                    // Wx: 天氣現象 (例如: 多雲短暫陣雨)
+                    const wx = weatherElements[0].time[0].parameter.parameterName;
+                    // PoP: 降雨機率 %
+                    const pop = weatherElements[1].time[0].parameter.parameterName;
+                    // MinT: 最低溫度
+                    const minT = weatherElements[2].time[0].parameter.parameterName;
+                    // MaxT: 最高溫度
+                    const maxT = weatherElements[4].time[0].parameter.parameterName;
+
+                    // 2. 渲染到畫面上
+                    const card = document.querySelector('#weatherCard');
+                    card.style.display = 'block'; // 顯示卡片
+                    
+                    card.innerHTML = `
+                        <div class="location">${locationData.locationName}</div>
+                        <div class="wx">✨ ${wx}</div>
+                        <div class="temp">${minT}°C - ${maxT}°C</div>
+                        <div class="pop">💧 降雨機率：${pop}%</div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('抓取資料失敗:', error);
+                    alert('讀取天氣失敗，請檢查 API 授權碼是否正確！');
+                });
+        }
+
+        // 監聽按鈕點擊事件
+        const btn = document.querySelector("#searchBtn");
+        btn.addEventListener('click', () => {
+            getWeather();
+        });
+    </script>
+</body>
+
+</html>
